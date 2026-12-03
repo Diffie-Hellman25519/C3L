@@ -22,7 +22,7 @@ test('PART-01 allows integer participation scores from zero to five', () => {
   expect(validateParticipation(input)).toEqual({})
   input.score = '5'
   expect(validateParticipation(input)).toEqual({})
-  for (const score of ['', ' ', -1, 6, 1.5, 'abc', null, true]) {
+  for (const score of ['', ' ', -1, 6, 1.5, 'abc', '0x4', '0b101', null, true]) {
     input.score = score
     expect(validateParticipation(input)).toHaveProperty('score')
   }

@@ -65,15 +65,11 @@ export function validateParticipation(input) {
   ) {
     errors.activity = 'Enter an activity between 1 and 100 characters.'
   }
-  const score = Number(input.score)
-  const isNumberOrText = typeof input.score === 'number' || typeof input.score === 'string'
-  if (
-    !isNumberOrText ||
-    String(input.score).trim() === '' ||
-    !Number.isInteger(score) ||
-    score < 0 ||
-    score > 5
-  ) {
+  const score = typeof input.score === 'string' ? input.score.trim() : input.score
+  const validScore =
+    (typeof score === 'number' && Number.isInteger(score) && score >= 0 && score <= 5) ||
+    (typeof score === 'string' && /^[0-5]$/.test(score))
+  if (!validScore) {
     errors.score = 'Enter a whole-number score from 0 to 5.'
   }
   return errors
