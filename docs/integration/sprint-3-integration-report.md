@@ -58,9 +58,9 @@ SonarQube Cloud now runs on every push, not only `main`, with a guard that skips
 
 - `src/**/*.test.js` is excluded from production analysis, matching the existing `.test.ts` rule. Module 10's three test files are JavaScript.
 - `**/wwwroot/**`, `**/bin/**`, `**/obj/**`, and `**/GradebookAPI.Tests/**` are excluded so vendored Bootstrap/jQuery and generated .NET output are not counted as application code.
-- `sonar.qualitygate.wait=true` makes the gate block the scan job instead of only changing the dashboard.
+- The gate waits only on `main` and pull requests into `main` (`-Dsonar.qualitygate.wait=true`). Feature and integration branches still scan and report, but a branch with known work in progress does not fail the workflow.
 
-The first Sonar run on this branch is the real test of that scope. C# has no coverage report yet, so the gate may legitimately fail on new-code coverage until .NET coverage is wired in.
+The first Sonar run on this branch is the real test of that scope. The merged Bun coverage is **93.09% of lines (5,159 / 5,542)**; Module 10 is 100% except `router.js` at 94.74%. The C# Gradebook is not analyzed by the JavaScript/TypeScript scanner, and no .NET coverage report is wired in yet, so Module 6 coverage is absent from Sonar.
 
 ### Module 10 functional checks
 
@@ -77,13 +77,22 @@ Course `INT101`, date `2026-12-03`:
 | Validation | Status `maybe` | HTTP 422 |
 | Persistence | Restart the app, query again | Both attendance rows survived |
 
+### Module 10 review fixes
+
+- Participation scores are validated as whole numbers 0-5, or a single digit string from a form. Hexadecimal, binary, floats, and leading-zero strings are rejected.
+- OpenAPI request limits now match business validation: course/student 50, notes 300, activity 100, score one digit.
+- History date filters trim surrounding whitespace before validation.
+- Participation scores and fallback status labels are HTML-escaped even though database constraints normally prevent invalid values.
+
+Remaining documented limits: course and student IDs are case-sensitive by design, unknown legacy statuses are not normalised, malformed form posts return JSON, and the module has no authentication or enrollment check.
+
 ### Remaining limitations
 
 - **Module 6 was not executed locally.** The C# Gradebook needs .NET; the container has Docker 29.1.3 but its `dotnet` installation is incomplete. Its files merged cleanly, the TypeScript host still loads all modules, and a .NET CI job is now configured, but the C# API/Razor UI is outside the local Bun test run.
 - **Modules 5, 9, 11, and 12 are still placeholders.** No Sprint 3 branches were available.
 - **No cross-module identity/enrollment integration.** Module 10 still uses free-text course/student IDs and has no authentication, matching its documented limit #5. Module 8’s auth code is loaded but is not enforced by Module 10.
 - **This branch includes the owner’s SonarQube configuration** from `f06bddc`, which is not part of the team’s Module 10 branch.
-- **The branch is published, but no pull request targets the class origin.** It is an integration candidate at `690f955`; opening a PR is a separate decision.
+- **The branch is published, but no pull request targets the class origin.** It remains an integration candidate; opening a PR is a separate decision.
 
 ## How to run
 
