@@ -65,3 +65,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          # Block on the gate for main and PRs into main. Feature branches still report,
+          # but an integration branch with known WIP should not fail the workflow.
+          args: ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '-Dsonar.qualitygate.wait=true' || '' }}
