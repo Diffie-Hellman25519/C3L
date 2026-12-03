@@ -246,3 +246,62 @@ test('Empty catalog search returns all courses', async () => {
     expect(html).toContain('PROG2020')
     expect(html).toContain('CSCN72030')
 })
+
+// ---- API shape (docs parity) ----
+// The Sprint 3 SQLite migration added startDate and section. Assert they're
+// actually on the JSON payload, so the OpenAPI spec and API.md can't silently
+// drift from the code again.
+
+test('JSON API returns startDate and section on every course', async () => {
+    const data = (await (await get('/api/courses')).json()) as {
+        courses: Array<{ id: string; startDate: string; section: string }>
+    }
+    expect(data.courses.length).toBeGreaterThan(0)
+    for (const c of data.courses) {
+        expect(typeof c.startDate).toBe('string')
+        expect(typeof c.section).toBe('string')
+    }
+    const one = data.courses.find((c) => c.id === '1')
+    expect(one?.startDate).toBe('2026-01-10')
+    expect(one?.section).toBe('Section A')
+})
+
+// ---- Dashboard instructor display ----
+
+test('Dashboard card shows "Unassigned" when no instructor is set', async () => {
+    const html = await (await get('/')).text()
+    expect(html).toContain('Instructor: Unassigned')
+})
+
+test('Dashboard card shows the instructor name after assignment', async () => {
+    await postForm('/1/assign-instructor', { instructorId: 'inst-2' })
+    const html = await (await get('/')).text()
+    expect(html).toContain('Instructor: Prof. Alan Turing')
+})
+
+// ---- Dashboard search ----
+
+test('Dashboard search by code', async () => {
+    const html = await (await get('/?q=prog2020')).text()
+    expect(html).toContain('PROG2020')
+    expect(html).not.toContain('CSCN72030')
+})
+
+test('Dashboard search by title', async () => {
+    const html = await (await get('/?q=architecture')).text()
+    expect(html).toContain('CSCN72030')
+    expect(html).not.toContain('PROG2020')
+})
+
+test('Dashboard search with no matches shows empty state', async () => {
+    const html = await (await get('/?q=zzznomatch')).text()
+    expect(html).toContain('No courses match your search')
+})
+
+test('Dashboard search preserves archived toggle', async () => {
+    await postForm('/2/archive', {})
+    const html = await (await get('/?q=sys&archived=1')).text()
+    expect(html).toContain('CSCN72030')       // archived still visible
+    expect(html).toContain('ARCHIVED')        // badge still shown
+    expect(html).toContain('name="archived" value="1"')  // hidden input preserved
+})
