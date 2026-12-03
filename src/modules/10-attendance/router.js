@@ -32,8 +32,8 @@ function historyFilter(query) {
   return {
     courseId: (query.courseId ?? '').trim(),
     studentId: (query.studentId ?? '').trim(),
-    from: query.from ?? '',
-    to: query.to ?? '',
+    from: (query.from ?? '').trim(),
+    to: (query.to ?? '').trim(),
   }
 }
 /** Uses injected storage so route tests never write to the demo database. */

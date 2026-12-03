@@ -54,12 +54,12 @@
                         "properties": {
                           "courseId": {
                             "type": "string",
-                            "maxLength": 200,
+                            "maxLength": 50,
                             "description": "1-50 characters after trimming."
                           },
                           "studentId": {
                             "type": "string",
-                            "maxLength": 200,
+                            "maxLength": 50,
                             "description": "1-50 characters after trimming."
                           },
                           "date": {
@@ -73,7 +73,7 @@
                           },
                           "notes": {
                             "type": "string",
-                            "maxLength": 1000,
+                            "maxLength": 300,
                             "default": "",
                             "description": "Optional. At most 300 characters after trimming."
                           },
@@ -208,12 +208,12 @@
                       "properties": {
                         "courseId": {
                           "type": "string",
-                          "maxLength": 200,
+                          "maxLength": 50,
                           "description": "1-50 characters after trimming."
                         },
                         "studentId": {
                           "type": "string",
-                          "maxLength": 200,
+                          "maxLength": 50,
                           "description": "1-50 characters after trimming."
                         },
                         "date": {
@@ -227,7 +227,7 @@
                         },
                         "notes": {
                           "type": "string",
-                          "maxLength": 1000,
+                          "maxLength": 300,
                           "default": "",
                           "description": "Optional. At most 300 characters after trimming."
                         },
@@ -300,12 +300,12 @@
                 "properties": {
                   "courseId": {
                     "type": "string",
-                    "maxLength": 200,
+                    "maxLength": 50,
                     "description": "1-50 characters after trimming."
                   },
                   "studentId": {
                     "type": "string",
-                    "maxLength": 200,
+                    "maxLength": 50,
                     "description": "1-50 characters after trimming."
                   },
                   "date": {
@@ -319,7 +319,7 @@
                   },
                   "notes": {
                     "type": "string",
-                    "maxLength": 1000,
+                    "maxLength": 300,
                     "default": "",
                     "description": "Optional. At most 300 characters after trimming."
                   }
@@ -362,12 +362,12 @@
                         "properties": {
                           "courseId": {
                             "type": "string",
-                            "maxLength": 200,
+                            "maxLength": 50,
                             "description": "1-50 characters after trimming."
                           },
                           "studentId": {
                             "type": "string",
-                            "maxLength": 200,
+                            "maxLength": 50,
                             "description": "1-50 characters after trimming."
                           },
                           "date": {
@@ -377,13 +377,13 @@
                           },
                           "notes": {
                             "type": "string",
-                            "maxLength": 1000,
+                            "maxLength": 300,
                             "default": "",
                             "description": "Optional. At most 300 characters after trimming."
                           },
                           "activity": {
                             "type": "string",
-                            "maxLength": 300,
+                            "maxLength": 100,
                             "description": "1-100 characters after trimming. Case-sensitive activity key."
                           },
                           "score": {
@@ -523,12 +523,12 @@
                       "properties": {
                         "courseId": {
                           "type": "string",
-                          "maxLength": 200,
+                          "maxLength": 50,
                           "description": "1-50 characters after trimming."
                         },
                         "studentId": {
                           "type": "string",
-                          "maxLength": 200,
+                          "maxLength": 50,
                           "description": "1-50 characters after trimming."
                         },
                         "date": {
@@ -538,13 +538,13 @@
                         },
                         "notes": {
                           "type": "string",
-                          "maxLength": 1000,
+                          "maxLength": 300,
                           "default": "",
                           "description": "Optional. At most 300 characters after trimming."
                         },
                         "activity": {
                           "type": "string",
-                          "maxLength": 300,
+                          "maxLength": 100,
                           "description": "1-100 characters after trimming. Case-sensitive activity key."
                         },
                         "score": {
@@ -621,12 +621,12 @@
                 "properties": {
                   "courseId": {
                     "type": "string",
-                    "maxLength": 200,
+                    "maxLength": 50,
                     "description": "1-50 characters after trimming."
                   },
                   "studentId": {
                     "type": "string",
-                    "maxLength": 200,
+                    "maxLength": 50,
                     "description": "1-50 characters after trimming."
                   },
                   "date": {
@@ -636,13 +636,13 @@
                   },
                   "notes": {
                     "type": "string",
-                    "maxLength": 1000,
+                    "maxLength": 300,
                     "default": "",
                     "description": "Optional. At most 300 characters after trimming."
                   },
                   "activity": {
                     "type": "string",
-                    "maxLength": 300,
+                    "maxLength": 100,
                     "description": "1-100 characters after trimming. Case-sensitive activity key."
                   },
                   "score": {
@@ -655,10 +655,11 @@
                       {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 30
+                        "maxLength": 1,
+                        "pattern": "^[0-5]$"
                       }
                     ],
-                    "description": "Whole number from 0 to 5. Numeric strings from forms are accepted."
+                    "description": "Whole number from 0 to 5. A single digit string from a form is accepted."
                   }
                 }
               }

@@ -40,7 +40,7 @@ export function renderParticipation(
             record,
           ) => `<tr><td>${escapeHtml(record.date)}</td><td>${escapeHtml(record.courseId)}</td>
         <td>${escapeHtml(record.studentId)}</td><td>${escapeHtml(record.activity)}</td>
-        <td>${record.score} / 5</td><td>${escapeHtml(record.notes) || '-'}</td></tr>`,
+        <td>${escapeHtml(String(record.score))} / 5</td><td>${escapeHtml(record.notes) || '-'}</td></tr>`,
         )
         .join('')}
       </tbody></table></div>`

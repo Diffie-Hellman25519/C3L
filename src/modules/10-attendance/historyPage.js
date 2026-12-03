@@ -42,7 +42,7 @@ export function renderHistory(base, records, filter, errors = {}, saved = false)
           ? `
       <div class="table-wrap"><table><caption>${records.length} record${records.length === 1 ? '' : 's'}, newest date first</caption>
       <thead><tr><th scope="col">Date</th><th scope="col">Course</th><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
-      <tbody>${records.map((record) => `<tr><td>${escapeHtml(record.date)}</td><td>${escapeHtml(record.courseId)}</td><td>${escapeHtml(record.studentId)}</td><td class="status">${statusLabels[record.status]}</td><td>${escapeHtml(record.notes) || '-'}</td></tr>`).join('')}</tbody></table></div>`
+      <tbody>${records.map((record) => `<tr><td>${escapeHtml(record.date)}</td><td>${escapeHtml(record.courseId)}</td><td>${escapeHtml(record.studentId)}</td><td class="status">${escapeHtml(statusLabels[record.status] ?? record.status)}</td><td>${escapeHtml(record.notes) || '-'}</td></tr>`).join('')}</tbody></table></div>`
           : '<p>No attendance records match these filters. Record attendance or change the filters.</p>'
     }
       <p><a href="${base}">Record or correct attendance</a></p></section>`,
