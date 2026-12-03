@@ -43,9 +43,24 @@ Results:
 
 - Biome lint: passed after excluding Module 6’s vendored `wwwroot` tree.
 - TypeScript: `tsc --noEmit` passed.
-- Tests: **682 passed, 0 failed, 2,206 assertions, 69 files**.
+- Tests: **682 passed, 0 failed, 2,208 assertions, 69 files**.
 - Module sanity: **all 12 modules OK**.
 - Every module root returned HTTP 200.
+
+### CI/CD and SonarQube changes
+
+The integration branch now has two workflows:
+
+- `ci.yml` runs on every push and pull request. It pins `actions/checkout` and `setup-bun` by commit SHA, uses Bun `1.4.3`, installs with `--frozen-lockfile`, and runs lint, type check, tests, module sanity, and advisory formatting.
+- A separate `gradebook` job installs .NET `10.0.x` and runs the C# Gradebook tests. This closes the gap where Module 6 was never executed by the Bun suite. The job is not verified locally because the container's `dotnet` installation is incomplete.
+
+SonarQube Cloud now runs on every push, not only `main`, with a guard that skips fork pull requests because they do not receive the `SONAR_TOKEN` secret. The scanner scope was corrected:
+
+- `src/**/*.test.js` is excluded from production analysis, matching the existing `.test.ts` rule. Module 10's three test files are JavaScript.
+- `**/wwwroot/**`, `**/bin/**`, `**/obj/**`, and `**/GradebookAPI.Tests/**` are excluded so vendored Bootstrap/jQuery and generated .NET output are not counted as application code.
+- `sonar.qualitygate.wait=true` makes the gate block the scan job instead of only changing the dashboard.
+
+The first Sonar run on this branch is the real test of that scope. C# has no coverage report yet, so the gate may legitimately fail on new-code coverage until .NET coverage is wired in.
 
 ### Module 10 functional checks
 
@@ -64,11 +79,11 @@ Course `INT101`, date `2026-12-03`:
 
 ### Remaining limitations
 
-- **Module 6 was not executed.** The C# Gradebook needs .NET; the container has Docker 29.1.3 but no `dotnet` SDK. Its files merged cleanly and the TypeScript host still loads all modules, but the C# API/Razor UI is outside the Bun test run.
+- **Module 6 was not executed locally.** The C# Gradebook needs .NET; the container has Docker 29.1.3 but its `dotnet` installation is incomplete. Its files merged cleanly, the TypeScript host still loads all modules, and a .NET CI job is now configured, but the C# API/Razor UI is outside the local Bun test run.
 - **Modules 5, 9, 11, and 12 are still placeholders.** No Sprint 3 branches were available.
 - **No cross-module identity/enrollment integration.** Module 10 still uses free-text course/student IDs and has no authentication, matching its documented limit #5. Module 8’s auth code is loaded but is not enforced by Module 10.
 - **This branch includes the owner’s SonarQube configuration** from `f06bddc`, which is not part of the team’s Module 10 branch.
-- **No push or PR has been made from this branch yet.** It is a local integration candidate.
+- **The branch is published, but no pull request targets the class origin.** It is an integration candidate at `690f955`; opening a PR is a separate decision.
 
 ## How to run
 
