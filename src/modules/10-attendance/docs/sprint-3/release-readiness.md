@@ -14,9 +14,9 @@ Final behavior-tested source: `86d64cc`. PR: https://github.com/Arda190777/C3L/p
 
 ## Fixes and regression
 
-#15: countByStatus previously accepted blank course IDs and returned zeros. It now validates/normalizes IDs; DB-10 passes. Date inputs now retain a visible outline while keyboard focus moves within their subfields. Existing attendance routes and daily correction behavior remain compatible.
+#15: the unused countByStatus helper was removed; statistics uses getReport, so the blank-course-ID path no longer exists. Date inputs now retain a visible outline while keyboard focus moves within their subfields. Existing attendance routes and daily correction behavior remain compatible.
 
-Final result: 47 module tests, 103 repository tests, lint, TypeScript host check and all 12 front pages passed. See [test evidence](testing.md). No percentage test coverage is claimed.
+Final result on the integration branch: 45 module tests, 680 repository tests, lint, TypeScript host check and all 12 front pages passed. See the integration report for the merged suite. No percentage test coverage is claimed.
 
 ## Installation and use
 

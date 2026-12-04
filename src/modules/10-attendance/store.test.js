@@ -174,27 +174,6 @@ test('DB-08 file database keeps records after reopening', () => {
   expect(records[0].studentId).toBe('S1001')
 })
 
-test('DB-09 counts statuses for one course after a correction', () => {
-  store.save(mark)
-  store.save({ ...mark, studentId: 'S1002' })
-  store.save({ ...mark, studentId: 'S1003', status: 'excused' })
-  store.save({ ...mark, courseId: 'PROG4000', status: 'unexcused' })
-
-  expect(store.countByStatus(mark.courseId)).toEqual({ present: 2, excused: 1, unexcused: 0 })
-
-  store.save({ ...mark, status: 'unexcused' })
-
-  expect(store.countByStatus(mark.courseId)).toEqual({ present: 1, excused: 1, unexcused: 1 })
-})
-
-test('DB-10 course counts handle empty courses, whitespace and invalid IDs', () => {
-  expect(store.countByStatus('UNKNOWN')).toEqual({ present: 0, excused: 0, unexcused: 0 })
-  store.save(mark)
-  expect(store.countByStatus(' PROG3000 ')).toEqual({ present: 1, excused: 0, unexcused: 0 })
-  expect(() => store.countByStatus(' ')).toThrow('Invalid course ID')
-  expect(() => store.countByStatus('x'.repeat(51))).toThrow('Invalid course ID')
-})
-
 test('DB-11 saves participation with trimmed values and a numeric score', () => {
   participation.studentId = ' S1001 '
   participation.activity = ' Class discussion '

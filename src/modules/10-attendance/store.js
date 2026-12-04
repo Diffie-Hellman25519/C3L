@@ -13,6 +13,15 @@ const columns = `id, course_id AS courseId, student_id AS studentId,
 const participationColumns = `id, course_id AS courseId, student_id AS studentId,
   participation_date AS date, activity, score, notes, updated_at AS updatedAt`
 
+function matchesFilter(record, filter) {
+  return (
+    (filter.courseId === '' || record.courseId === filter.courseId) &&
+    (filter.studentId === '' || record.studentId === filter.studentId) &&
+    (filter.from === '' || record.date >= filter.from) &&
+    (filter.to === '' || record.date <= filter.to)
+  )
+}
+
 /** Owns the attendance table. The database is opened only when a route uses it. */
 export class AttendanceStore {
   // Use a file for saved data, or ':memory:' for an isolated test database.
@@ -86,47 +95,12 @@ export class AttendanceStore {
       throw new Error('Invalid attendance filter')
     }
 
-    const database = this.openDatabase()
     const sql = `SELECT ${columns} FROM attendance
       ORDER BY attendance_date DESC, course_id, student_id`
-    const query = database.query(sql)
-    const records = query.all()
-    const matchingRecords = []
-
-    // For this small local prototype, check each record against the filters.
-    for (const record of records) {
-      if (filter.courseId !== '' && record.courseId !== filter.courseId) {
-        continue
-      }
-      if (filter.studentId !== '' && record.studentId !== filter.studentId) {
-        continue
-      }
-      // YYYY-MM-DD dates can be compared in this order. Both limits are included.
-      if (filter.from !== '' && record.date < filter.from) {
-        continue
-      }
-      if (filter.to !== '' && record.date > filter.to) {
-        continue
-      }
-      matchingRecords.push(record)
-    }
-
-    return matchingRecords
-  }
-
-  /** Counts recorded marks by status for one course. */
-  countByStatus(courseId) {
-    if (typeof courseId !== 'string' || !courseId.trim() || courseId.trim().length > 50) {
-      throw new Error('Invalid course ID')
-    }
-    const normalizedCourseId = courseId.trim()
-    const sql = `SELECT
-      COUNT(*) FILTER (WHERE status = 'present') AS present,
-      COUNT(*) FILTER (WHERE status = 'excused') AS excused,
-      COUNT(*) FILTER (WHERE status = 'unexcused') AS unexcused
-      FROM attendance
-      WHERE course_id = ?`
-    return this.openDatabase().query(sql).get(normalizedCourseId)
+    return this.openDatabase()
+      .query(sql)
+      .all()
+      .filter((record) => matchesFilter(record, filter))
   }
 
   /** The same course/student/date/activity corrects one participation entry. */
@@ -153,31 +127,25 @@ export class AttendanceStore {
   }
 
   listParticipation(filter) {
-    if (Object.keys(validateFilter(filter)).length > 0) throw new Error('Invalid attendance filter')
+    if (Object.keys(validateFilter(filter)).length > 0)
+      throw new Error('Invalid participation filter')
     const sql = `SELECT ${participationColumns} FROM participation
       ORDER BY participation_date DESC, course_id, student_id, activity`
-    const records = this.openDatabase().query(sql).all()
-    const matchingRecords = []
-    for (const record of records) {
-      if (filter.courseId !== '' && record.courseId !== filter.courseId) continue
-      if (filter.studentId !== '' && record.studentId !== filter.studentId) continue
-      if (filter.from !== '' && record.date < filter.from) continue
-      if (filter.to !== '' && record.date > filter.to) continue
-      matchingRecords.push(record)
-    }
-    return matchingRecords
+    return this.openDatabase()
+      .query(sql)
+      .all()
+      .filter((record) => matchesFilter(record, filter))
   }
 
   /** One report row per course/student, including participation-only students. */
   getReport(filter) {
     const marks = this.list(filter)
     const activities = this.listParticipation(filter)
-    const rows = []
+    const byStudent = new Map()
 
     function studentRow(record) {
-      let row = rows.find(
-        (item) => item.courseId === record.courseId && item.studentId === record.studentId,
-      )
+      const key = `${record.courseId}\u0000${record.studentId}`
+      let row = byStudent.get(key)
       if (!row) {
         row = {
           courseId: record.courseId,
@@ -191,14 +159,16 @@ export class AttendanceStore {
           participationPoints: 0,
           averageScore: 0,
         }
-        rows.push(row)
+        byStudent.set(key, row)
       }
       return row
     }
 
     for (const mark of marks) {
       const row = studentRow(mark)
-      row[mark.status] += 1
+      if (mark.status === 'present') row.present += 1
+      else if (mark.status === 'excused') row.excused += 1
+      else if (mark.status === 'unexcused') row.unexcused += 1
       row.totalMarks += 1
     }
     for (const activity of activities) {
@@ -206,6 +176,7 @@ export class AttendanceStore {
       row.participationEntries += 1
       row.participationPoints += activity.score
     }
+    const rows = [...byStudent.values()]
     for (const row of rows) {
       if (row.totalMarks > 0)
         row.presentRate = Math.round((row.present / row.totalMarks) * 10000) / 100

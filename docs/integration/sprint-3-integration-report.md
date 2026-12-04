@@ -43,7 +43,7 @@ Results:
 
 - Biome lint: passed after excluding Module 6’s vendored `wwwroot` tree.
 - TypeScript: `tsc --noEmit` passed.
-- Tests: **682 passed, 0 failed, 2,208 assertions, 69 files**.
+- Tests: **680 passed, 0 failed, 2,202 assertions, 69 files**.
 - Module sanity: **all 12 modules OK**.
 - Every module root returned HTTP 200.
 

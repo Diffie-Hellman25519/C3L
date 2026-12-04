@@ -15,7 +15,7 @@ export function attendanceCsv(rows) {
 
   function cell(value) {
     let text = String(value)
-    if (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) text = `'${text}`
+    if (/^\s*[=+\-@]/.test(text)) text = `'${text}`
     return `"${text.replaceAll('"', '""')}"`
   }
 
