@@ -36,16 +36,20 @@ function historyFilter(query) {
     to: (query.to ?? '').trim(),
   }
 }
+/** Parses and validates the four history filters used by every read route. */
+function readFilter(query, set) {
+  const filter = historyFilter(query)
+  const errors = validateFilter(filter)
+  const valid = Object.keys(errors).length === 0
+  if (!valid) set.status = 422
+  return { filter, errors, valid }
+}
 /** Uses injected storage so route tests never write to the demo database. */
 export function createAttendanceRouter(store, base) {
   function summaryPage(type, query, set) {
-    const filter = historyFilter(query)
-    const errors = validateFilter(filter)
+    const { filter, errors, valid } = readFilter(query, set)
     const render = type === 'statistics' ? renderStatistics : renderReport
-    if (Object.keys(errors).length > 0) {
-      set.status = 422
-      return render(base, null, filter, errors)
-    }
+    if (!valid) return render(base, null, filter, errors)
     try {
       const data = type === 'statistics' ? store.getStatistics(filter) : store.getReport(filter)
       return render(base, data, filter)
@@ -105,12 +109,8 @@ export function createAttendanceRouter(store, base) {
     .get('/history', ({ query, set }) => {
       // The HTML history page and JSON history endpoint share filter/storage rules;
       // this route passes the resulting rows to the history view to build a table.
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length) {
-        set.status = 422
-        return renderHistory(base, [], filter, errors)
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return renderHistory(base, [], filter, errors)
       try {
         // saved=1 controls the confirmation banner after a successful form redirect.
         return renderHistory(base, store.list(filter), filter, {}, query.saved === '1')
@@ -123,12 +123,8 @@ export function createAttendanceRouter(store, base) {
     })
     .get('/api/attendance', ({ query, set }) => {
       // Returning an object lets Elysia produce JSON for API clients instead of HTML.
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length) {
-        set.status = 422
-        return { errors }
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return { errors }
       try {
         return { records: store.list(filter) }
       } catch {
@@ -157,12 +153,8 @@ export function createAttendanceRouter(store, base) {
       { body: inputSchema },
     )
     .get('/participation', ({ query, set }) => {
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length > 0) {
-        set.status = 422
-        return renderParticipation(base, undefined, [], filter, {}, false, errors)
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return renderParticipation(base, undefined, [], filter, {}, false, errors)
       try {
         return renderParticipation(
           base,
@@ -210,12 +202,8 @@ export function createAttendanceRouter(store, base) {
       { body: participationSchema },
     )
     .get('/api/participation', ({ query, set }) => {
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length > 0) {
-        set.status = 422
-        return { errors }
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return { errors }
       try {
         return { records: store.listParticipation(filter) }
       } catch {
@@ -244,12 +232,8 @@ export function createAttendanceRouter(store, base) {
     .get('/statistics', ({ query, set }) => summaryPage('statistics', query, set))
     .get('/reports', ({ query, set }) => summaryPage('reports', query, set))
     .get('/api/statistics', ({ query, set }) => {
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length > 0) {
-        set.status = 422
-        return { errors }
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return { errors }
       try {
         return { statistics: store.getStatistics(filter) }
       } catch {
@@ -258,12 +242,8 @@ export function createAttendanceRouter(store, base) {
       }
     })
     .get('/api/reports/attendance', ({ query, set }) => {
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length > 0) {
-        set.status = 422
-        return { errors }
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return { errors }
       try {
         return { rows: store.getReport(filter) }
       } catch {
@@ -272,12 +252,8 @@ export function createAttendanceRouter(store, base) {
       }
     })
     .get('/reports/attendance.csv', ({ query, set }) => {
-      const filter = historyFilter(query)
-      const errors = validateFilter(filter)
-      if (Object.keys(errors).length > 0) {
-        set.status = 422
-        return { errors }
-      }
+      const { filter, errors, valid } = readFilter(query, set)
+      if (!valid) return { errors }
       try {
         return new Response(attendanceCsv(store.getReport(filter)), {
           headers: {
